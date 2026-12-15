@@ -194,6 +194,14 @@ class ItemInfo:
         Constructs an ItemInfo instance from the given nested item_data structure.
         Uses safe_get to safely access nested values.
         """
+        download_url = safe_get(item_data, 1)
+        download_original_url = safe_get(item_data, 7)
+        video_duration = safe_get(item_data, 0, 15, "76647426", 0)
+        base_url = safe_get(item_data, 0, 1, 0)
+        if not (download_url or download_original_url) and video_duration is not None and base_url:
+            # Since ~October 2026 the VrseUb response for videos omits the download URLs at
+            # [1] and [7]. The base URL with the "=dv" suffix serves the original video file.
+            download_url = download_original_url = f"{base_url}=dv"
         return cls(
             media_key=safe_get(item_data, 0, 0),
             dedup_key=safe_get(item_data, 0, 3),
@@ -203,14 +211,14 @@ class ItemInfo:
             timestamp=safe_get(item_data, 0, 2),
             timezone_offset=safe_get(item_data, 0, 4),
             creation_timestamp=safe_get(item_data, 0, 5),
-            download_url=safe_get(item_data, 1),
-            download_original_url=safe_get(item_data, 7),
+            download_url=download_url,
+            download_original_url=download_original_url,
             saved_to_your_photos=len(safe_get(item_data, 0, 15, "163238866", default=[])) > 0,
             is_archived=safe_get(item_data, 0, 13),
             space_taken=safe_get(item_data, 0, 15, "318563170", 0, 1),
             is_original_quality=safe_get(item_data, 0, 15, "318563170", 0, 2) == 2,
             is_favorite=safe_get(item_data, 0, 15, "163238866", 0),
-            video_duration=safe_get(item_data, 0, 15, "76647426", 0),
+            video_duration=video_duration,
             live_photo_duration=safe_get(item_data, 0, 15, "146008172", 1),
             live_photo_video_download_url=safe_get(item_data, 0, 15, "146008172", 3),
             trash_timestamp=safe_get(item_data, 0, 15, "225032867", 0),
